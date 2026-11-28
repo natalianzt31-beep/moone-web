@@ -93,8 +93,8 @@ export const EN_VENTA_SUBCATEGORIAS = [
  */
 export const AGENDA_MODISTA = {
   diasDisponibles: [
-    { diaSemana: 5, etiqueta: "Viernes", horaInicio: "14:00", horaFin: "20:00" },
-    { diaSemana: 6, etiqueta: "Sábado", horaInicio: "10:00", horaFin: "16:00" },
+    { diaSemana: 5, etiqueta: "Viernes", horaInicio: "14:00", horaFin: "18:00" },
+    { diaSemana: 6, etiqueta: "Sábado", horaInicio: "10:00", horaFin: "18:00" },
   ],
   duracionMinutos: 30,
   /** Cuántas semanas hacia adelante se muestran para agendarse. */

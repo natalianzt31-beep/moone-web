@@ -137,7 +137,7 @@ function TurnosContent() {
           Turnos con la modista
         </h1>
         <p className="mt-1 text-sm text-chocolate">
-          Viernes de 14 a 20 y sábados de 10 a 16, turnos de media hora. Tocá un turno ocupado
+          Viernes de 14 a 18 y sábados de 10 a 18, turnos de media hora. Tocá un turno ocupado
           para ver los datos de la clienta y la foto.
         </p>
       </div>
