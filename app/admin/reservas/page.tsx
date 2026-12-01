@@ -233,8 +233,8 @@ function CargarReservaForm({ onCreated }: { onCreated: () => void }) {
       setError("Elegí una clienta o cargá una nueva.");
       return;
     }
-    if (clientMode === "new" && (!newNombre || !newCelular || !newDocumento)) {
-      setError("Nombre, celular y cédula son obligatorios para una clienta nueva.");
+    if (clientMode === "new" && (!newNombre || !newCelular || !newDocumento || !newEmail)) {
+      setError("Nombre, celular, cédula y mail son obligatorios para una clienta nueva.");
       return;
     }
 
@@ -250,7 +250,7 @@ function CargarReservaForm({ onCreated }: { onCreated: () => void }) {
             nombre: newNombre,
             celular: newCelular,
             documento: newDocumento,
-            email: newEmail || null,
+            email: newEmail,
           })
           .select()
           .single();
@@ -591,7 +591,7 @@ function CargarReservaForm({ onCreated }: { onCreated: () => void }) {
               />
             </label>
             <label className="flex flex-col gap-1 text-sm text-negro">
-              Mail (opcional)
+              Mail
               <input
                 type="email"
                 value={newEmail}
