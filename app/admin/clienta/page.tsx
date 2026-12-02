@@ -7,6 +7,7 @@ import { RequireStaff } from "@/components/RequireStaff";
 import { ROLES_ADMIN_CAJA } from "@/lib/adminAccess";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { currencyFormatter } from "@/lib/site-config";
+import { normalizar } from "@/lib/texto";
 import type { Client } from "@/lib/supabase/types";
 
 const inputClass =
@@ -206,10 +207,10 @@ function BuscarClientaContent() {
   }, []);
 
   const resultados = useMemo(() => {
-    const q = busqueda.trim().toLowerCase();
+    const q = normalizar(busqueda.trim());
     if (!q) return [];
     return clients
-      .filter((c) => c.nombre.toLowerCase().includes(q) || (c.celular ?? "").includes(q))
+      .filter((c) => normalizar(c.nombre).includes(q) || (c.celular ?? "").includes(q))
       .slice(0, 20);
   }, [clients, busqueda]);
 

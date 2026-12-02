@@ -16,6 +16,7 @@ import {
   sugerirDevolucion,
   toISODate,
 } from "@/lib/disponibilidad";
+import { normalizar } from "@/lib/texto";
 import type { Client, Product } from "@/lib/supabase/types";
 
 const inputClass =
@@ -115,9 +116,9 @@ function CargarReservaForm({ onCreated }: { onCreated: () => void }) {
 
   const clientesFiltrados = useMemo(() => {
     if (!clientSearch) return clients;
-    const q = clientSearch.toLowerCase();
+    const q = normalizar(clientSearch);
     return clients.filter(
-      (c) => c.nombre.toLowerCase().includes(q) || (c.celular ?? "").includes(q)
+      (c) => normalizar(c.nombre).includes(q) || (c.celular ?? "").includes(q)
     );
   }, [clients, clientSearch]);
 
@@ -1124,12 +1125,12 @@ function ReservasActivas({ refreshKey }: { refreshKey: number }) {
 
   if (loading) return <p className="text-sm text-taupe">Cargando reservas...</p>;
 
-  const busquedaNormalizada = busquedaPedido.trim().toLowerCase();
+  const busquedaNormalizada = normalizar(busquedaPedido.trim());
   const reservasFiltradas = busquedaNormalizada
     ? reservas.filter(
         (r) =>
           String(r.numero_pedido ?? "").includes(busquedaNormalizada) ||
-          (r.clients?.nombre ?? "").toLowerCase().includes(busquedaNormalizada)
+          normalizar(r.clients?.nombre ?? "").includes(busquedaNormalizada)
       )
     : reservas;
 
