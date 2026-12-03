@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { AdminNav } from "@/components/AdminNav";
 import { RequireStaff } from "@/components/RequireStaff";
@@ -17,7 +18,13 @@ type ReservaFila = {
   fecha_devolucion: string;
   precio_total: number;
   senia: number;
-  products: { sku: string; nombre: string; talle: string | null } | null;
+  products: {
+    sku: string;
+    nombre: string;
+    talle: string | null;
+    fotos: string[] | null;
+    foto_url: string | null;
+  } | null;
   clients: { nombre: string; celular: string | null } | null;
 };
 
@@ -47,6 +54,10 @@ type CobroMedidaFila = {
   saldo: number;
   fecha_retiro: string | null;
 };
+
+function fotoPrincipal(p: { fotos?: string[] | null; foto_url?: string | null } | null | undefined) {
+  return p?.fotos?.[0] ?? p?.foto_url ?? null;
+}
 
 function formatFechaCorta(iso: string): string {
   return new Date(`${iso}T00:00:00`).toLocaleDateString("es-UY", {
@@ -92,6 +103,8 @@ function FilaVacia({ texto }: { texto: string }) {
 }
 
 function FilaConCheck({
+  foto,
+  nombrePrenda,
   titulo,
   subtitulo,
   etiqueta,
@@ -100,6 +113,8 @@ function FilaConCheck({
   disabled,
   onToggle,
 }: {
+  foto: string | null;
+  nombrePrenda: string;
   titulo: string;
   subtitulo: string;
   etiqueta: string;
@@ -117,6 +132,9 @@ function FilaConCheck({
         onChange={onToggle}
         className="h-4 w-4 shrink-0 accent-negro"
       />
+      <div className="relative h-28 w-20 shrink-0 overflow-hidden rounded-[3px] border border-arena bg-crema">
+        {foto && <Image src={foto} alt={nombrePrenda} fill sizes="80px" className="object-cover" />}
+      </div>
       <div className="flex flex-1 items-center justify-between gap-3">
         <div>
           <p className="font-medium text-negro">{titulo}</p>
@@ -226,7 +244,7 @@ export default function AdminHomePage() {
       const hoy = toISODate(new Date());
       const manana = addDays(hoy, 1);
 
-      const reservaSelect = "id, client_id, fecha_retiro, fecha_devolucion, precio_total, senia, products(sku, nombre, talle), clients(nombre, celular)";
+      const reservaSelect = "id, client_id, fecha_retiro, fecha_devolucion, precio_total, senia, products(sku, nombre, talle, fotos, foto_url), clients(nombre, celular)";
 
       const [
         { data: retirosData },
@@ -375,6 +393,8 @@ export default function AdminHomePage() {
                   return (
                     <FilaConCheck
                       key={r.id}
+                      foto={fotoPrincipal(r.products)}
+                      nombrePrenda={r.products?.nombre ?? ""}
                       titulo={descripcionPrenda(r)}
                       subtitulo={`Retira ${formatFechaCorta(r.fecha_retiro)}`}
                       etiqueta={sinMarcar ? "Sin marcar" : formatFechaCorta(r.fecha_retiro)}
@@ -404,6 +424,8 @@ export default function AdminHomePage() {
                   return (
                     <FilaConCheck
                       key={r.id}
+                      foto={fotoPrincipal(r.products)}
+                      nombrePrenda={r.products?.nombre ?? ""}
                       titulo={descripcionPrenda(r)}
                       subtitulo={`Devuelve ${formatFechaCorta(r.fecha_devolucion)}`}
                       etiqueta={atrasada ? "Atrasada" : formatFechaCorta(r.fecha_devolucion)}
@@ -431,6 +453,8 @@ export default function AdminHomePage() {
                 {g.reservas.map((r) => (
                   <FilaConCheck
                     key={r.id}
+                    foto={fotoPrincipal(r.products)}
+                    nombrePrenda={r.products?.nombre ?? ""}
                     titulo={descripcionPrenda(r)}
                     subtitulo="En limpieza"
                     etiqueta="Pendiente"
