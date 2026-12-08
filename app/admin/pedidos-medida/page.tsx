@@ -270,6 +270,17 @@ function TerminarPedidoButton({ pedido, onDone }: { pedido: PedidoMedida; onDone
   );
 }
 
+function CargarPedidoSection() {
+  return (
+    <section>
+      <h2 className="text-lg font-normal tracking-tight text-negro">Cargar nuevo pedido</h2>
+      <div className="mt-4">
+        <CrearPedidoForm onCreated={() => {}} />
+      </div>
+    </section>
+  );
+}
+
 function ModistaSection() {
   const [pedidos, setPedidos] = useState<PedidoMedida[]>([]);
   const [loading, setLoading] = useState(true);
@@ -293,13 +304,6 @@ function ModistaSection() {
 
   return (
     <section className="flex flex-col gap-10">
-      <div>
-        <h2 className="text-lg font-normal tracking-tight text-negro">Cargar nuevo pedido</h2>
-        <div className="mt-4">
-          <CrearPedidoForm onCreated={load} />
-        </div>
-      </div>
-
       <div>
         <h2 className="text-lg font-normal tracking-tight text-negro">En confección</h2>
         {loading ? (
@@ -669,6 +673,7 @@ function PedidosMedidaContent() {
 
   return (
     <div className="flex flex-col gap-12">
+      <CargarPedidoSection />
       {verModista && <ModistaSection />}
       {verCobros && <CobrosSection />}
     </div>
