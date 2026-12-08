@@ -11,7 +11,8 @@ export type TipoEmailLog =
   | "cuenta_existente"
   | "pago_recibido"
   | "alerta_arreglo"
-  | "cancelacion_reserva";
+  | "cancelacion_reserva"
+  | "alerta_cruce_vestido";
 
 /**
  * Deja constancia en email_log de cada intento de envío (éxito o error),
