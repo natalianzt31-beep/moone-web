@@ -214,6 +214,9 @@ export type PedidoMedida = {
   senia_porcentaje: number;
   senia_requerida: number;
   estado: EstadoPedidoMedida;
+  fecha_fiesta: string | null;
+  fechas_entregas: string[] | null;
+  fechas_pruebas: string[] | null;
   fecha_retiro: string | null;
   factura_numero: string | null;
   factura_fecha: string | null;
@@ -228,6 +231,9 @@ export type PedidoMedidaCobro = {
   numero: number;
   estado: EstadoPedidoMedida;
   descripcion: string | null;
+  fecha_fiesta: string | null;
+  fechas_entregas: string[] | null;
+  fechas_pruebas: string[] | null;
   fecha_retiro: string | null;
   monto_presupuestado: number;
   senia_requerida: number;

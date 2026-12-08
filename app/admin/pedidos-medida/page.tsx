@@ -43,6 +43,56 @@ function ErrorBox({ error }: { error: string | null }) {
 
 /* ---------------- Modista: cargar pedido ---------------- */
 
+function ListaFechas({
+  label,
+  fechas,
+  onChange,
+}: {
+  label: string;
+  fechas: string[];
+  onChange: (fechas: string[]) => void;
+}) {
+  function actualizar(i: number, valor: string) {
+    const copia = [...fechas];
+    copia[i] = valor;
+    onChange(copia);
+  }
+
+  function quitar(i: number) {
+    onChange(fechas.filter((_, idx) => idx !== i));
+  }
+
+  return (
+    <div className="flex flex-col gap-2 text-sm text-negro">
+      <span>{label}</span>
+      {fechas.map((f, i) => (
+        <div key={i} className="flex items-center gap-2">
+          <input
+            type="date"
+            value={f}
+            onChange={(e) => actualizar(i, e.target.value)}
+            className={inputClass}
+          />
+          <button
+            type="button"
+            onClick={() => quitar(i)}
+            className="min-h-11 whitespace-nowrap rounded-[3px] border border-arena px-3 text-xs uppercase tracking-wider text-chocolate hover:border-chocolate"
+          >
+            Quitar
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        onClick={() => onChange([...fechas, ""])}
+        className="w-fit min-h-9 rounded-[3px] border border-arena px-3 text-xs uppercase tracking-wider text-chocolate hover:border-chocolate"
+      >
+        + Agregar fecha
+      </button>
+    </div>
+  );
+}
+
 function CrearPedidoForm({ onCreated }: { onCreated: () => void }) {
   const [nombre, setNombre] = useState("");
   const [ci, setCi] = useState("");
@@ -51,6 +101,9 @@ function CrearPedidoForm({ onCreated }: { onCreated: () => void }) {
   const [monto, setMonto] = useState("");
   const [descripcion, setDescripcion] = useState("");
   const [seniaPorcentaje, setSeniaPorcentaje] = useState("50");
+  const [fechaFiesta, setFechaFiesta] = useState("");
+  const [fechasEntregas, setFechasEntregas] = useState<string[]>([]);
+  const [fechasPruebas, setFechasPruebas] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,6 +120,9 @@ function CrearPedidoForm({ onCreated }: { onCreated: () => void }) {
         monto: Number(monto),
         descripcion: descripcion || undefined,
         seniaPorcentaje: Number(seniaPorcentaje) || 50,
+        fechaFiesta: fechaFiesta || undefined,
+        fechasEntregas: fechasEntregas.filter(Boolean),
+        fechasPruebas: fechasPruebas.filter(Boolean),
       });
       setNombre("");
       setCi("");
@@ -75,6 +131,9 @@ function CrearPedidoForm({ onCreated }: { onCreated: () => void }) {
       setMonto("");
       setDescripcion("");
       setSeniaPorcentaje("50");
+      setFechaFiesta("");
+      setFechasEntregas([]);
+      setFechasPruebas([]);
       onCreated();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error desconocido");
@@ -87,7 +146,7 @@ function CrearPedidoForm({ onCreated }: { onCreated: () => void }) {
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-sm text-negro">
-          Nombre
+          Nombre y apellido
           <input required value={nombre} onChange={(e) => setNombre(e.target.value)} className={inputClass} />
         </label>
         <label className="flex flex-col gap-1 text-sm text-negro">
@@ -101,6 +160,15 @@ function CrearPedidoForm({ onCreated }: { onCreated: () => void }) {
         <label className="flex flex-col gap-1 text-sm text-negro">
           Celular
           <input required value={celular} onChange={(e) => setCelular(e.target.value)} className={inputClass} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm text-negro">
+          Fecha de la fiesta
+          <input
+            type="date"
+            value={fechaFiesta}
+            onChange={(e) => setFechaFiesta(e.target.value)}
+            className={inputClass}
+          />
         </label>
         <label className="flex flex-col gap-1 text-sm text-negro">
           Monto presupuestado
@@ -134,6 +202,18 @@ function CrearPedidoForm({ onCreated }: { onCreated: () => void }) {
           className="rounded-[3px] border border-taupe bg-blanco px-3 py-2 text-sm text-negro focus:border-negro focus:outline-none"
         />
       </label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <ListaFechas
+          label="Entregas hasta pagar el saldo"
+          fechas={fechasEntregas}
+          onChange={setFechasEntregas}
+        />
+        <ListaFechas
+          label="Fechas de pruebas y correcciones"
+          fechas={fechasPruebas}
+          onChange={setFechasPruebas}
+        />
+      </div>
       <ErrorBox error={error} />
       <button type="submit" disabled={saving} className={buttonClass}>
         {saving ? "Guardando..." : "Cargar pedido"}
@@ -236,6 +316,13 @@ function ModistaSection() {
                   </p>
                   <p className="text-xs text-taupe">{p.descripcion || "Sin descripción"}</p>
                   <p className="text-xs text-chocolate">Presupuesto: {currencyFormatter.format(p.monto_presupuestado)}</p>
+                  {p.fecha_fiesta && <p className="text-xs text-taupe">Fiesta: {p.fecha_fiesta}</p>}
+                  {!!p.fechas_pruebas?.length && (
+                    <p className="text-xs text-taupe">Pruebas: {p.fechas_pruebas.join(", ")}</p>
+                  )}
+                  {!!p.fechas_entregas?.length && (
+                    <p className="text-xs text-taupe">Entregas: {p.fechas_entregas.join(", ")}</p>
+                  )}
                 </div>
                 <TerminarPedidoButton pedido={p} onDone={load} />
               </div>
@@ -466,6 +553,13 @@ function PedidoCard({
           </p>
           <p className="text-xs text-taupe">{pedido.celular} · {pedido.email}</p>
           {pedido.descripcion && <p className="text-xs text-taupe">{pedido.descripcion}</p>}
+          {pedido.fecha_fiesta && <p className="text-xs text-taupe">Fiesta: {pedido.fecha_fiesta}</p>}
+          {!!pedido.fechas_pruebas?.length && (
+            <p className="text-xs text-taupe">Pruebas: {pedido.fechas_pruebas.join(", ")}</p>
+          )}
+          {!!pedido.fechas_entregas?.length && (
+            <p className="text-xs text-taupe">Entregas: {pedido.fechas_entregas.join(", ")}</p>
+          )}
         </div>
         <div className="text-right text-xs text-chocolate">
           <p>Presupuesto: {currencyFormatter.format(pedido.monto_presupuestado)}</p>

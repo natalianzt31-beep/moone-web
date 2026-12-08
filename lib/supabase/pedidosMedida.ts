@@ -29,6 +29,9 @@ export async function pmCrear(params: {
   monto: number;
   descripcion?: string;
   seniaPorcentaje?: number;
+  fechaFiesta?: string;
+  fechasEntregas?: string[];
+  fechasPruebas?: string[];
 }): Promise<string> {
   const { data, error } = await getSupabaseClient().rpc("pm_crear", {
     p_nombre: params.nombre,
@@ -38,6 +41,9 @@ export async function pmCrear(params: {
     p_monto: params.monto,
     p_descripcion: params.descripcion ?? null,
     p_senia_porcentaje: params.seniaPorcentaje ?? 50,
+    p_fecha_fiesta: params.fechaFiesta ?? null,
+    p_fechas_entregas: params.fechasEntregas?.length ? params.fechasEntregas : null,
+    p_fechas_pruebas: params.fechasPruebas?.length ? params.fechasPruebas : null,
   });
   if (error) throw error;
   return data as string;
