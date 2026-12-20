@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 
 const RUTAS_OCULTAS = ["/admin", "/turnos"];
-const STORAGE_KEY = "placa-horarios-navidad-2026-cerrada";
+const STORAGE_KEY = "placa-horarios-navidad-2026-cerrada-v2";
 
 const ITEMS = [
   {
@@ -28,6 +28,12 @@ const ITEMS = [
       <path d="M4 9a8 8 0 0 1 14-5M20 15a8 8 0 0 1-14 5M18 4v5h-5M6 20v-5h5" />
     ),
     texto: "Devoluciones: sin falta el lunes",
+  },
+  {
+    icon: (
+      <path d="M8 2v3M16 2v3M3.5 9h17M5 5h14a1.5 1.5 0 0 1 1.5 1.5V19a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 19V6.5A1.5 1.5 0 0 1 5 5ZM9 13.5l2 2 4-4.5" />
+    ),
+    texto: "Sábado: atendemos con normalidad",
   },
 ];
 
