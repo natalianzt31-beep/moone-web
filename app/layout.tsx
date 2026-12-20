@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { AuthProvider } from "@/lib/auth/AuthProvider";
 import { ModistaBanner } from "@/components/ModistaBanner";
+import { HorariosNavidadModal } from "@/components/HorariosNavidadModal";
 import { Footer } from "@/components/Footer";
 import { VisitTracker } from "@/components/VisitTracker";
 import {
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AuthProvider>{children}</AuthProvider>
         <Footer />
         <ModistaBanner />
+        <HorariosNavidadModal />
       </body>
     </html>
   );
