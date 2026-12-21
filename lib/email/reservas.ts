@@ -422,6 +422,50 @@ export async function enviarMailCancelacionReserva(
   return resultado;
 }
 
+/**
+ * Recordatorio del día de devolución, para todas las prendas de un mismo
+ * pedido juntas (ej. vestido + sandalias) — así la clienta las trae todas
+ * de una vez y el local puede mandar todo junto a la tintorería ese mismo
+ * día.
+ */
+export async function enviarRecordatorioDevolucion(params: {
+  pedidoId: string;
+  reservationIds: string[];
+  clienteEmail: string;
+  clienteNombre: string;
+  itemsNombres: string[];
+  fechaDevolucion: string;
+}): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const itemsHtml = params.itemsNombres.map((nombre) => `<li>${escapeHtml(nombre)}</li>`).join("");
+
+  const html = `
+    <p>Hola ${escapeHtml(params.clienteNombre)},</p>
+    <p>Te recordamos que hoy, ${formatFecha(params.fechaDevolucion)}, nos tenés que devolver:</p>
+    <ul>${itemsHtml}</ul>
+    <p>Te esperamos en Punta Carretas antes del cierre. ¡Gracias por elegirnos!</p>
+    <p>Cualquier consulta, escribinos por WhatsApp al ${WHATSAPP_DISPLAY}.</p>
+  `.trim();
+
+  const resultado = await enviarEmail({
+    to: params.clienteEmail,
+    subject: "Môone — hoy nos devolvés tu prenda",
+    html,
+  });
+
+  await Promise.all(
+    params.reservationIds.map((id) =>
+      registrarEnvioEmail({
+        tipo: "recordatorio_devolucion",
+        destinatario: params.clienteEmail,
+        reservationId: id,
+        resultado,
+      })
+    )
+  );
+
+  return resultado;
+}
+
 export async function enviarRecordatorioRetiro(params: {
   reservationId: string;
   clienteEmail: string;
