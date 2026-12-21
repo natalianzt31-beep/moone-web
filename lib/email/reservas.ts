@@ -448,6 +448,7 @@ export async function enviarRecordatorioDevolucion(params: {
 
   const resultado = await enviarEmail({
     to: params.clienteEmail,
+    cc: BUSINESS.email,
     subject: "Môone — hoy nos devolvés tu prenda",
     html,
   });
