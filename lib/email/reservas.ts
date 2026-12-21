@@ -440,16 +440,21 @@ export async function enviarRecordatorioDevolucion(params: {
 
   const html = `
     <p>Hola ${escapeHtml(params.clienteNombre)},</p>
-    <p>Te recordamos que hoy, ${formatFecha(params.fechaDevolucion)}, nos tenés que devolver:</p>
+    <p>Hoy, ${formatFecha(params.fechaDevolucion)}, te esperamos para que nos devuelvas:</p>
     <ul>${itemsHtml}</ul>
-    <p>Te esperamos en Punta Carretas antes del cierre. ¡Gracias por elegirnos!</p>
+    <p>
+      Todas las devoluciones de los lunes las mandamos juntas a la tintorería ese mismo día,
+      para que las prendas estén prontas a tiempo para quienes las retiran esta semana — por
+      eso te pedimos que puedas acercarte hoy, antes del cierre.
+    </p>
+    <p>Te esperamos en Punta Carretas. ¡Gracias por elegirnos!</p>
     <p>Cualquier consulta, escribinos por WhatsApp al ${WHATSAPP_DISPLAY}.</p>
   `.trim();
 
   const resultado = await enviarEmail({
     to: params.clienteEmail,
     cc: BUSINESS.email,
-    subject: "Môone — hoy nos devolvés tu prenda",
+    subject: "Môone — hoy te esperamos para la devolución",
     html,
   });
 
