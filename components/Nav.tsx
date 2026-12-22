@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { WHATSAPP_URL } from "@/lib/site-config";
@@ -89,7 +90,9 @@ export function Nav() {
   }
 
   return (
-    <header className="border-b border-arena bg-blanco">
+    <>
+      <AnnouncementBar />
+      <header className="border-b border-arena bg-blanco">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-8">
         <Link href="/" className="flex items-center" onClick={() => setOpen(false)}>
           <Image
@@ -228,6 +231,7 @@ export function Nav() {
           </div>
         </nav>
       )}
-    </header>
+      </header>
+    </>
   );
 }

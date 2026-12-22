@@ -158,6 +158,11 @@ export function ProductCard({
             {product.condicion === "nuevo" ? "Nuevo" : "Usado"}
           </span>
         )}
+        {tipo === "venta" && product.stock != null && product.stock > 0 && product.stock <= 2 && (
+          <span className="absolute right-2 top-2 z-10 rounded-[3px] bg-chocolate px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-blanco">
+            {product.stock === 1 ? "Última unidad" : `Últimas ${product.stock} unidades`}
+          </span>
+        )}
         {product.marca === "Victoria Vidarte" && (
           <span className="absolute bottom-2 right-2 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-blanco/90 shadow-sm ring-1 ring-arena">
             <Image

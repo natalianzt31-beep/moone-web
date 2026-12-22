@@ -32,6 +32,11 @@ const PREGUNTAS = [
       "Sí. Las prendas de la sección En Venta están en venta definitiva y se abonan al 100%, no tienen seña ni devolución.",
   },
   {
+    pregunta: "¿Hacen envíos de las prendas en venta?",
+    respuesta:
+      "Sí. En compras de venta definitiva (Séfora o prendas En Venta) superiores a $5.000 el envío es gratis. Si preferís retirar en nuestro local de Punta Carretas, te hacemos un 10% de descuento. Coordinamos el envío o el retiro por WhatsApp.",
+  },
+  {
     pregunta: "¿Qué pasa si la prenda se mancha o se daña?",
     respuesta:
       "Si la prenda se mancha o se daña más allá del uso normal, nos avisás de inmediato y te hacés cargo del costo de reparación o limpieza especial que corresponda. En caso de pérdida o daño irreparable, se abona el valor de reposición de la prenda — no cobramos ningún depósito de garantía por adelantado.",
