@@ -11,7 +11,7 @@ export const revalidate = 3600;
 // Columnas explícitas (no "*"): la página se renderiza para el público y no
 // tiene por qué viajar al navegador nada interno de la tabla.
 const CAMPOS =
-  "id, sku, nombre, categoria, talle, color, largo_tipo, descripcion_web, grupo_producto, precio_alquiler, valor_reposicion, estado, slug, foto_url, fotos, precio_venta, precio_venta_original, condicion, marca, coleccion, created_at";
+  "id, sku, nombre, categoria, talle, color, largo_tipo, descripcion_web, grupo_producto, precio_alquiler, valor_reposicion, estado, slug, foto_url, fotos, precio_venta, precio_venta_original, condicion, marca, coleccion, created_at, stock";
 
 const TITULO = "Séfora Lencería";
 const DESCRIPCION =
