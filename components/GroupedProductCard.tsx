@@ -165,6 +165,9 @@ export function GroupedProductCard({
     }
   }
 
+  const ultimaUnidad =
+    tipo === "venta" && producto.stock != null && producto.stock > 0 && producto.stock <= 2;
+
   const fit = imageDisplayMode(producto.categoria, variant);
   const boxClass =
     fit === "natural"
@@ -186,12 +189,12 @@ export function GroupedProductCard({
           sizes={sizes}
           preload={preload}
         />
-        {tipo === "venta" && producto.condicion && (
+        {tipo === "venta" && producto.condicion && !ultimaUnidad && (
           <span className="absolute left-2 top-2 z-10 rounded-[3px] bg-negro px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-blanco">
             {producto.condicion === "nuevo" ? "Nuevo" : "Usado"}
           </span>
         )}
-        {tipo === "venta" && producto.stock != null && producto.stock > 0 && producto.stock <= 2 && (
+        {ultimaUnidad && (
           <span className="absolute right-2 top-2 z-10 rounded-[3px] bg-chocolate px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-blanco">
             {producto.stock === 1 ? "Última unidad" : `Últimas ${producto.stock} unidades`}
           </span>
