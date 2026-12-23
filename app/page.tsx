@@ -70,8 +70,6 @@ export default function Home() {
                 Conocenos
               </Link>
             </div>
-
-            <SeforaQuickNav />
           </div>
 
           <div className="relative aspect-square overflow-hidden rounded-[3px] border border-arena">
@@ -84,6 +82,10 @@ export default function Home() {
               preload
             />
           </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-4 sm:px-8">
+          <SeforaQuickNav />
         </section>
 
         <section className="bg-crema">

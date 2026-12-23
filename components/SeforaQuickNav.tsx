@@ -21,7 +21,7 @@ export function SeforaQuickNav() {
   return (
     <Link
       href="/sefora-lenceria"
-      className="group mt-1 block w-full overflow-hidden rounded-[3px] border border-arena"
+      className="group my-8 block w-full overflow-hidden rounded-[3px] border border-arena"
     >
       <div className="grid grid-cols-4">
         {FOTOS.map((foto) => (

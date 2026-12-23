@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { AuthProvider } from "@/lib/auth/AuthProvider";
 import { ModistaBanner } from "@/components/ModistaBanner";
 import { HorariosNavidadModal } from "@/components/HorariosNavidadModal";
+import { DescuentoRetiroModal } from "@/components/DescuentoRetiroModal";
 import { Footer } from "@/components/Footer";
 import { VisitTracker } from "@/components/VisitTracker";
 import {
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Footer />
         <ModistaBanner />
         <HorariosNavidadModal />
+        <DescuentoRetiroModal />
       </body>
     </html>
   );
