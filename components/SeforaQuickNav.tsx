@@ -1,54 +1,55 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Dancing_Script } from "next/font/google";
-
-const script = Dancing_Script({ subsets: ["latin"], weight: ["700"] });
 
 /**
- * Miniaturas de productos reales que combinan entre sí (paleta negro/blanco),
- * una por subcategoría más un extra, mostradas superpuestas tipo "lookbook".
+ * Fotos reales de Séfora, en rectángulos (no círculos), estilo el banner
+ * "Colección Exclusive" de seforalenceria.com: tira de 4 fotos + bloque
+ * oscuro con título y CTA.
  */
-const MINIATURAS = [
+const FOTOS = [
   { src: "/images/sefora/conjunto-oxford-negro.jpg", alt: "Conjunto Oxford negro" },
-  { src: "/images/sefora/bikini-zinnia-negro.jpg", alt: "Bikini Zinnia negro" },
+  { src: "/images/sefora/bikini-lume-negro.jpg", alt: "Bikini Lume negro" },
   { src: "/images/sefora/body-bellatrix-negro.jpg", alt: "Body Bellatrix negro" },
   { src: "/images/sefora/conjunto-oxford-blanco.jpg", alt: "Conjunto Oxford blanco" },
 ];
 
 /**
- * Acceso rápido a Séfora Lencería dentro del hero del home, visible sin
- * bajar. Combina las miniaturas de producto (estilo lookbook) con el menú
- * de texto compacto, como el de seforalenceria.com.
+ * Banner de Séfora dentro del hero del home, visible sin bajar — mismo
+ * lugar donde antes iba el acceso rápido con miniaturas circulares.
  */
 export function SeforaQuickNav() {
   return (
     <Link
       href="/sefora-lenceria"
-      className="group mt-1 flex w-full flex-col gap-3 rounded-[3px] border border-arena bg-blanco px-4 py-3 sm:w-auto"
+      className="group mt-1 block w-full overflow-hidden rounded-[3px] border border-arena"
     >
-      <div className="flex items-center gap-3">
-        <span className={`${script.className} text-2xl leading-none text-negro`} aria-hidden="true">
-          Séfora
-        </span>
-        <span className="h-6 w-px bg-arena" aria-hidden="true" />
-        <span className="text-xs uppercase tracking-[0.1em] text-chocolate">
-          Bikinis · Conjuntos · Bodies
-        </span>
-        <span className="ml-auto shrink-0 whitespace-nowrap text-xs font-medium uppercase tracking-wider text-negro underline-offset-4 group-hover:underline">
-          Ver →
-        </span>
-      </div>
-
-      <div className="flex" aria-hidden="true">
-        {MINIATURAS.map((foto, i) => (
-          <div
-            key={foto.src}
-            className="relative h-12 w-12 overflow-hidden rounded-full border-2 border-blanco shadow-sm sm:h-14 sm:w-14"
-            style={{ marginLeft: i === 0 ? 0 : "-0.75rem", zIndex: MINIATURAS.length - i }}
-          >
-            <Image src={foto.src} alt={foto.alt} fill sizes="56px" className="object-cover" />
+      <div className="grid grid-cols-4">
+        {FOTOS.map((foto) => (
+          <div key={foto.src} className="relative aspect-[3/4] overflow-hidden">
+            <Image
+              src={foto.src}
+              alt={foto.alt}
+              fill
+              sizes="(min-width: 640px) 150px, 25vw"
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
+            />
           </div>
         ))}
+      </div>
+
+      <div className="flex flex-col items-center gap-2 bg-negro px-4 py-6 text-center">
+        <span className="text-[11px] font-medium uppercase tracking-[0.25em] text-arena">
+          Séfora Lencería
+        </span>
+        <span className="text-2xl font-normal tracking-tight text-blanco sm:text-3xl">
+          Bikinis · Conjuntos · Bodies
+        </span>
+        <span className="text-sm italic text-arena">
+          Venta definitiva, retiro en Punta Carretas.
+        </span>
+        <span className="mt-2 flex min-h-11 items-center justify-center rounded-[3px] border border-blanco px-6 text-xs font-medium uppercase tracking-wider text-blanco transition-colors group-hover:bg-blanco group-hover:text-negro">
+          Ver colección
+        </span>
       </div>
     </Link>
   );
