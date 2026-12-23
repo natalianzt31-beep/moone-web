@@ -67,7 +67,7 @@ export function CategoriaClient({
 
   const hayFiltrosActivos = !!(largoFiltro || colorFiltro || talleFiltro);
 
-  const { grupos, individuales } = useMemo(() => {
+  const tarjetas = useMemo(() => {
     const gruposMap = new Map<string, Product[]>();
     const individuales: Product[] = [];
 
@@ -88,12 +88,35 @@ export function CategoriaClient({
       }
     }
 
-    const grupos = Array.from(gruposMap.entries()).map(([key, variantes]) => ({
-      key,
-      variantes,
-    }));
+    const tieneFoto = (p: Product) => Boolean(p.foto_url) || Boolean(p.fotos && p.fotos.length > 0);
 
-    return { grupos, individuales };
+    const items: (
+      | { tipo: "grupo"; key: string; variantes: Product[]; conFoto: boolean }
+      | { tipo: "individual"; key: string; product: Product; conFoto: boolean }
+    )[] = [
+      ...Array.from(gruposMap.entries()).map(([key, variantes]) => ({
+        tipo: "grupo" as const,
+        key,
+        variantes,
+        conFoto: variantes.some(tieneFoto),
+      })),
+      ...individuales.map((product) => ({
+        tipo: "individual" as const,
+        key: product.id,
+        product,
+        conFoto: tieneFoto(product),
+      })),
+    ];
+
+    // Los artículos sin foto todavía van al final de la grilla, en vez de
+    // aparecer mezclados con el resto (ver "SIN FOTO" en las tarjetas).
+    return items
+      .map((item, indiceOriginal) => ({ item, indiceOriginal }))
+      .sort((a, b) => {
+        if (a.item.conFoto === b.item.conFoto) return a.indiceOriginal - b.indiceOriginal;
+        return a.item.conFoto ? -1 : 1;
+      })
+      .map(({ item }) => item);
   }, [productosFiltrados]);
 
   return (
@@ -197,24 +220,25 @@ export function CategoriaClient({
 
           {productosFiltrados.length > 0 && (
             <div className="mt-6 grid grid-cols-2 gap-4 sm:mt-8 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
-              {grupos.map(({ key, variantes }, i) => (
-                <GroupedProductCard
-                  key={key}
-                  variantes={variantes}
-                  tipo={tipo}
-                  variant="grid"
-                  preload={i < 4}
-                />
-              ))}
-              {individuales.map((product, i) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  tipo={tipo}
-                  variant="grid"
-                  preload={grupos.length + i < 4}
-                />
-              ))}
+              {tarjetas.map((item, i) =>
+                item.tipo === "grupo" ? (
+                  <GroupedProductCard
+                    key={item.key}
+                    variantes={item.variantes}
+                    tipo={tipo}
+                    variant="grid"
+                    preload={i < 4}
+                  />
+                ) : (
+                  <ProductCard
+                    key={item.key}
+                    product={item.product}
+                    tipo={tipo}
+                    variant="grid"
+                    preload={i < 4}
+                  />
+                )
+              )}
             </div>
           )}
         </section>
