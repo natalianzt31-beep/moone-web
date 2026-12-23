@@ -51,6 +51,8 @@ const FOTOS = [
  * mostrar el trabajo de la modista sin encasillarlo como un carrousel de
  * "testimonios" — ver /turnos.
  */
+const DURACION_FOTO_MS = 4000;
+
 export function TallerCarousel() {
   const [index, setIndex] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -64,13 +66,18 @@ export function TallerCarousel() {
     setIndex((i) => (i - 1 + FOTOS.length) % FOTOS.length);
   }
 
-  // Al volver a un slide de video (ej. con las flechas), lo arranca de nuevo
-  // desde el principio en vez de dejarlo pausado en donde quedó.
+  // Avanza solo: una foto se queda un tiempo fijo en pantalla, un video
+  // avanza apenas termina de reproducirse una vez (sin loop) — así el
+  // carrousel alterna sin que haga falta tocar las flechas.
   useEffect(() => {
     if (actual.tipo === "video") {
       videoRef.current?.play().catch(() => {});
+      return;
     }
-  }, [actual]);
+    const id = setTimeout(next, DURACION_FOTO_MS);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index]);
 
   return (
     <div className="mt-8">
@@ -83,8 +90,8 @@ export function TallerCarousel() {
             poster={actual.poster}
             autoPlay
             muted
-            loop
             playsInline
+            onEnded={next}
             className="absolute inset-0 h-full w-full object-cover"
           />
         ) : (
