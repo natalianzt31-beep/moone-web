@@ -3,7 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
+// Alterna fotos completas (el resultado puesto) con fotos de manos/detalle
+// y videos de sectores del taller, para que el ritmo del carrousel no sea
+// monótono — ver /turnos.
 const FOTOS = [
+  {
+    tipo: "foto" as const,
+    src: "/images/turnos/clienta-graduacion-verde.jpg",
+    alt: "Clienta con vestido verde de graduación confeccionado a medida",
+  },
+  {
+    tipo: "foto" as const,
+    src: "/images/turnos/proceso-ajuste-verde.jpg",
+    alt: "Nuestra modista ajustando ese mismo vestido verde en el taller",
+  },
+  {
+    tipo: "foto" as const,
+    src: "/images/turnos/clienta-blanco-tiara.jpg",
+    alt: "Clienta con vestido blanco de fiesta de quince confeccionado a medida",
+  },
   {
     tipo: "video" as const,
     src: "/videos/taller-hilos.mp4",
@@ -12,23 +30,14 @@ const FOTOS = [
   },
   {
     tipo: "foto" as const,
-    src: "/images/turnos/proceso-ajuste-verde.jpg",
-    alt: "Nuestra modista ajustando un vestido verde en el taller",
-  },
-  {
-    tipo: "foto" as const,
-    src: "/images/turnos/clienta-graduacion-verde.jpg",
-    alt: "Clienta con vestido verde de graduación confeccionado a medida",
-  },
-  {
-    tipo: "foto" as const,
-    src: "/images/turnos/clienta-blanco-tiara.jpg",
-    alt: "Clienta con vestido blanco de fiesta de quince confeccionado a medida",
-  },
-  {
-    tipo: "foto" as const,
     src: "/images/turnos/clienta-beige-volados.jpg",
     alt: "Clienta con vestido beige de volados confeccionado a medida",
+  },
+  {
+    tipo: "video" as const,
+    src: "/videos/taller-recorrido.mp4",
+    poster: "/images/turnos/taller-recorrido-poster.jpg",
+    alt: "Recorrido por nuestro taller: moodboard, telas y ficha de medidas",
   },
   {
     tipo: "foto" as const,
