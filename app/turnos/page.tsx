@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Nav } from "@/components/Nav";
 import { JsonLd } from "@/components/JsonLd";
+import { TallerCarousel } from "@/components/TallerCarousel";
 import { AgendaTurnoForm } from "@/app/turnos/AgendaTurnoForm";
 import { turnosEnabled } from "@/lib/features";
 import { BUSINESS, absoluteUrl } from "@/lib/site";
@@ -67,6 +68,8 @@ export default function TurnosPage() {
             los <strong className="font-medium text-negro">sábados de 10 a 18</strong>, en turnos
             de media hora.
           </p>
+
+          <TallerCarousel />
 
           <div className="mt-10">
             <AgendaTurnoForm />
