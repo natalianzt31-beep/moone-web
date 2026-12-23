@@ -74,10 +74,7 @@ export function TallerCarousel() {
 
   return (
     <div className="mt-8">
-      <p className="text-xs font-medium uppercase tracking-[0.15em] text-taupe">
-        De nuestro taller
-      </p>
-      <div className="relative mt-3 aspect-[3/4] w-full max-w-xs overflow-hidden rounded-[3px] border border-arena bg-blanco sm:max-w-sm">
+      <div className="relative aspect-[3/4] w-full max-w-xs overflow-hidden rounded-[3px] border border-arena bg-blanco sm:max-w-sm">
         {actual.tipo === "video" ? (
           <video
             ref={videoRef}
