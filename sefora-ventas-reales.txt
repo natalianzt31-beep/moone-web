@@ -1,0 +1,13 @@
+Registro de ventas reales de Séfora, para cuando el precio o el canal de
+venta difiere del catálogo (ej. se vendió por la web de Séfora, con un
+precio distinto y un costo de envío real). Esto queda commiteado en el
+repo para no perderse — la planilla costos_margen_sefora.xlsx se
+reconstruye a partir de este archivo más la base de datos.
+
+Formato: SKU — Modelo talle/color — fecha — canal — precio venta real —
+costo de envío real (quién lo cobra) — nota.
+
+- SEF-00011 — Lume Negro talle 95 — 2026-12-23 — vendida por la web de
+  Séfora (no por moone.com.uy) — precio venta real $2.900 (catálogo
+  $3.290) — envío $180 cobrado por el cadete que la mandó por DAC —
+  dada de baja en moone.com.uy (disponible=false, estado=baja_definitiva).
