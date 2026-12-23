@@ -46,33 +46,33 @@ export default function Home() {
       <JsonLd data={clothingStoreJsonLd} />
       <Nav />
       <main className="flex-1">
-        <section className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-8 sm:py-16 lg:grid-cols-2 lg:items-center lg:gap-12 lg:py-24">
-          <div className="flex flex-col items-start gap-5 sm:gap-6">
-            <h1 className="text-3xl font-normal tracking-tight text-negro sm:text-4xl lg:text-5xl">
+        <section className="mx-auto grid max-w-6xl gap-3 px-4 py-3 sm:gap-8 sm:px-8 sm:py-16 lg:grid-cols-2 lg:items-center lg:gap-12 lg:py-24">
+          <div className="flex flex-col items-start gap-2 sm:gap-6">
+            <h1 className="text-xl font-normal tracking-tight text-negro sm:text-4xl lg:text-5xl">
               Vestí un momento único.
             </h1>
-            <p className="max-w-xl text-base leading-7 text-chocolate sm:text-lg sm:leading-8">
+            <p className="max-w-xl text-xs leading-5 text-chocolate sm:text-lg sm:leading-8">
               Alquilá vestidos, monos, sandalias, carteras y abrigos de una
               colección elegida pieza por pieza. Reservá online y retirá en
               Punta Carretas.
             </p>
-            <div className="flex w-full flex-wrap gap-3 sm:w-auto sm:gap-4">
+            <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:gap-4">
               <Link
                 href="/coleccion"
-                className="flex min-h-11 flex-1 items-center justify-center rounded-[3px] bg-negro px-6 py-3 text-center text-sm font-medium text-blanco transition-colors hover:bg-chocolate sm:flex-none"
+                className="flex min-h-9 flex-1 items-center justify-center rounded-[3px] bg-negro px-6 py-2 text-center text-xs font-medium text-blanco transition-colors hover:bg-chocolate sm:min-h-11 sm:py-3 sm:text-sm sm:flex-none"
               >
                 Ver colección
               </Link>
               <Link
                 href="/nosotras"
-                className="flex min-h-11 flex-1 items-center justify-center rounded-[3px] border border-negro px-6 py-3 text-center text-sm font-medium text-negro transition-colors hover:border-chocolate hover:text-chocolate sm:flex-none"
+                className="flex min-h-9 flex-1 items-center justify-center rounded-[3px] border border-negro px-6 py-2 text-center text-xs font-medium text-negro transition-colors hover:border-chocolate hover:text-chocolate sm:min-h-11 sm:py-3 sm:text-sm sm:flex-none"
               >
                 Conocenos
               </Link>
             </div>
           </div>
 
-          <div className="relative aspect-square overflow-hidden rounded-[3px] border border-arena">
+          <div className="relative aspect-[2/1] overflow-hidden rounded-[3px] border border-arena sm:aspect-square">
             <Image
               src="/tienda.jpg"
               alt="Interior de Môone Rental Boutique"

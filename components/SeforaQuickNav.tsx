@@ -21,11 +21,11 @@ export function SeforaQuickNav() {
   return (
     <Link
       href="/sefora-lenceria"
-      className="group my-8 block w-full overflow-hidden rounded-[3px] border border-arena"
+      className="group my-2 block w-full overflow-hidden rounded-[3px] border border-arena sm:my-8"
     >
       <div className="grid grid-cols-4">
         {FOTOS.map((foto) => (
-          <div key={foto.src} className="relative aspect-[3/4] overflow-hidden">
+          <div key={foto.src} className="relative aspect-square overflow-hidden sm:aspect-[3/4]">
             <Image
               src={foto.src}
               alt={foto.alt}
@@ -37,17 +37,17 @@ export function SeforaQuickNav() {
         ))}
       </div>
 
-      <div className="flex flex-col items-center gap-2 bg-negro px-4 py-6 text-center">
-        <span className="text-[11px] font-medium uppercase tracking-[0.25em] text-arena">
+      <div className="flex flex-col items-center gap-0.5 bg-negro px-4 py-2 text-center sm:gap-2 sm:py-6">
+        <span className="text-[9px] font-medium uppercase tracking-[0.25em] text-arena sm:text-[11px]">
           Séfora Lencería
         </span>
-        <span className="text-2xl font-normal tracking-tight text-blanco sm:text-3xl">
+        <span className="text-base font-normal tracking-tight text-blanco sm:text-3xl">
           Bikinis · Conjuntos · Bodies
         </span>
-        <span className="text-sm italic text-arena">
+        <span className="text-[10px] italic text-arena sm:text-sm">
           Venta definitiva, retiro en Punta Carretas.
         </span>
-        <span className="mt-2 flex min-h-11 items-center justify-center rounded-[3px] border border-blanco px-6 text-xs font-medium uppercase tracking-wider text-blanco transition-colors group-hover:bg-blanco group-hover:text-negro">
+        <span className="mt-1 flex min-h-7 items-center justify-center rounded-[3px] border border-blanco px-6 text-[10px] font-medium uppercase tracking-wider text-blanco transition-colors group-hover:bg-blanco group-hover:text-negro sm:mt-2 sm:min-h-11 sm:text-xs">
           Ver colección
         </span>
       </div>

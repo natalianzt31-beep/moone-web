@@ -20,7 +20,7 @@ export function AnnouncementBar() {
   }, []);
 
   return (
-    <div className="flex h-9 items-center justify-center bg-chocolate px-4 text-center text-[11px] font-medium uppercase tracking-wider text-blanco">
+    <div className="flex min-h-7 items-center justify-center bg-chocolate px-4 py-1 text-center text-[9px] font-medium uppercase tracking-wider text-blanco sm:min-h-9 sm:py-0 sm:text-[11px]">
       <span>{MENSAJES[index]}</span>
     </div>
   );
