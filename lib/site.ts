@@ -23,7 +23,7 @@ export const SITE_TAGLINE = "Alquiler de vestidos de fiesta en Montevideo";
 
 /** Descripción por defecto del sitio (≤155 caracteres, para <meta name="description">). */
 export const SITE_DESCRIPTION =
-  "Alquiler de vestidos de fiesta en Montevideo. Curaduría, variedad de talles y asesoramiento personalizado. Retirá en Punta Carretas.";
+  "Alquiler y venta de vestidos de fiesta, lencería y bikinis Séfora, y confección a medida con nuestra modista. Punta Carretas, Montevideo.";
 
 export const SITE_LOCALE = "es-UY";
 export const SITE_LOCALE_OG = "es_UY";

@@ -29,15 +29,31 @@ const PAGINAS_ESTATICAS = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const { data, error } = await getSupabaseClient()
-    .from("products")
-    .select("slug")
-    .eq("categoria", "vestido")
-    .neq("estado", "baja_definitiva");
+  const [{ data: vestidos, error: vestidosError }, { data: enVenta, error: enVentaError }] =
+    await Promise.all([
+      getSupabaseClient()
+        .from("products")
+        .select("slug")
+        .eq("categoria", "vestido")
+        .neq("estado", "baja_definitiva"),
+      // Productos en venta que no son vestidos (Séfora y otros accesorios en
+      // venta): cada uno vive en su propia URL /p/[sku], sin agrupar por
+      // talle como los vestidos, así que cada sku disponible entra por
+      // separado.
+      getSupabaseClient()
+        .from("products")
+        .select("sku")
+        .eq("categoria", "accesorio")
+        .eq("disponible", true)
+        .not("precio_venta", "is", null)
+        .neq("estado", "baja_definitiva"),
+    ]);
 
-  if (error) throw new Error(error.message);
+  if (vestidosError) throw new Error(vestidosError.message);
+  if (enVentaError) throw new Error(enVentaError.message);
 
-  const slugsVestidos = Array.from(new Set((data ?? []).map((p) => p.slug)));
+  const slugsVestidos = Array.from(new Set((vestidos ?? []).map((p) => p.slug)));
+  const skusEnVenta = Array.from(new Set((enVenta ?? []).map((p) => p.sku)));
 
   return [
     ...PAGINAS_ESTATICAS.map(({ path, changeFrequency, priority }) => ({
@@ -54,6 +70,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: absoluteUrl(`/vestidos/${slug}`),
       changeFrequency: "weekly" as const,
       priority: 0.7,
+    })),
+    ...skusEnVenta.map((sku) => ({
+      url: absoluteUrl(`/p/${sku}`),
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
     })),
   ];
 }
