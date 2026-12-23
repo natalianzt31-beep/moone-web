@@ -30,6 +30,7 @@ export const ADMIN_MODULES: AdminModule[] = [
   { href: "/admin/turnos", label: "Turnos", roles: ROLES_TODOS_LOS_ROLES },
   { href: "/admin/analitica", label: "Analítica", roles: ROLES_SOLO_ADMIN },
   { href: "/admin/feriados", label: "Feriados", roles: ROLES_SOLO_ADMIN },
+  { href: "/admin/sefora-costos", label: "Costos Séfora", roles: ROLES_SOLO_ADMIN },
 ];
 
 export function puedeAcceder(roles: StaffRol[] | null, staffRol: StaffRol | null): boolean {

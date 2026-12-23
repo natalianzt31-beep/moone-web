@@ -34,6 +34,14 @@ export type Product = {
   disponible: boolean | null;
   visible_web: boolean | null;
   created_at: string;
+  /** Costo real por unidad que Séfora le cobra a Natalia — ver /admin/sefora-costos. */
+  costo_sefora: number | null;
+  /** Precio real de venta si difirió del precio_venta de catálogo (ej. vendido por otro canal). */
+  venta_real: number | null;
+  /** Costo de envío real pagado por esa venta puntual (ej. DAC, cadete). */
+  costo_envio_real: number | null;
+  /** Dónde se vendió realmente si no fue por moone.com.uy (ej. sefora-web, local, whatsapp). */
+  canal_venta_real: string | null;
 };
 
 export type Client = {
