@@ -84,3 +84,29 @@ export async function crearPedidoTransferenciaVenta({
   }
   return { paymentId: json.paymentId as string };
 }
+
+/**
+ * Pide comprar de una sola vez todas las prendas de venta definitiva del
+ * carrito pagando por transferencia bancaria. Quedan todas reservadas y los
+ * pedidos pendientes de que Natalia confirme la transferencia desde
+ * /admin/ventas-pendientes.
+ */
+export async function crearPedidoTransferenciaVentaCarrito({
+  productIds,
+}: {
+  productIds: string[];
+}): Promise<{ paymentIds: string[] }> {
+  const accessToken = await getAccessTokenOrThrow();
+
+  const res = await fetch("/api/ventas/crear-pedido-transferencia-carrito", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ productIds }),
+  });
+
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json.error ?? "No se pudo registrar el pedido.");
+  }
+  return { paymentIds: json.paymentIds as string[] };
+}

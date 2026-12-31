@@ -590,6 +590,142 @@ async function procesarPagoVenta(
   }
 }
 
+async function procesarPagoVentaMultiple(
+  supabase: SupabaseClient,
+  payment: { id?: string | number; transaction_amount?: number },
+  metadata: Record<string, unknown>
+) {
+  const clientId = metadata.client_id as string | undefined;
+  const itemsJson = metadata.items_json as string | undefined;
+
+  let items: { product_id: string; precio_venta: number }[] = [];
+  try {
+    items = itemsJson ? JSON.parse(itemsJson) : [];
+  } catch {
+    items = [];
+  }
+
+  if (!clientId || items.length === 0) {
+    console.error("Webhook de Mercado Pago (venta múltiple) aprobado sin metadata completa", {
+      paymentId: payment.id,
+      metadata,
+    });
+    return;
+  }
+
+  const { data: cliente } = await supabase
+    .from("clients")
+    .select("nombre, email, documento")
+    .eq("id", clientId)
+    .single();
+
+  // Cada prenda se procesa como una venta independiente (su propio pago,
+  // descuento de stock y e-ticket): el único cambio frente a comprar una
+  // por una es que Mercado Pago las cobra juntas en un solo pago. El
+  // mp_payment_id solo se guarda en el primer pago (la columna es única).
+  for (const [index, item] of items.entries()) {
+    const { data: pagoInsertado, error: insertPaymentError } = await supabase
+      .from("payments")
+      .insert({
+        product_id: item.product_id,
+        client_id: clientId,
+        medio: "mercado_pago",
+        tipo: "venta",
+        monto: item.precio_venta,
+        mp_payment_id: index === 0 ? String(payment.id) : null,
+      })
+      .select("id")
+      .single();
+
+    if (insertPaymentError || !pagoInsertado) {
+      console.error("No se pudo registrar el pago de venta (carrito)", insertPaymentError, {
+        productId: item.product_id,
+      });
+      continue;
+    }
+
+    const { data: productoActual, error: fetchError } = await supabase
+      .from("products")
+      .select("id, sku, nombre, categoria, talle, color, estado, stock")
+      .eq("id", item.product_id)
+      .single();
+
+    if (fetchError || !productoActual) {
+      console.error("No se encontró la prenda para descontar stock (venta carrito)", {
+        productId: item.product_id,
+        fetchError,
+      });
+      continue;
+    }
+
+    if (productoActual.estado !== "disponible" || (productoActual.stock ?? 0) <= 0) {
+      console.error(
+        "Pago de venta (carrito) aprobado pero la prenda ya no estaba disponible — posible doble venta, revisar manualmente",
+        { paymentId: payment.id, productId: item.product_id, clientId }
+      );
+      continue;
+    }
+
+    const stockRestante = (productoActual.stock ?? 1) - 1;
+
+    const { data: actualizado, error: updateError } = await supabase
+      .from("products")
+      .update({
+        stock: stockRestante,
+        estado: stockRestante > 0 ? "disponible" : "baja_definitiva",
+        disponible: stockRestante > 0,
+        visible_web: stockRestante > 0,
+      })
+      .eq("id", item.product_id)
+      .eq("stock", productoActual.stock)
+      .select("id, sku, nombre, categoria, talle, color");
+
+    if (updateError || !actualizado || actualizado.length === 0) {
+      console.error(
+        "Pago de venta (carrito) aprobado pero el stock cambió antes de poder descontarlo — posible doble venta, revisar manualmente",
+        { paymentId: payment.id, productId: item.product_id, clientId, updateError }
+      );
+      continue;
+    }
+
+    const producto = actualizado[0];
+    const resultado = await facturarYEnviar({
+      cliente: { nombre: cliente?.nombre ?? "Clienta", documento: cliente?.documento ?? null },
+      clienteEmail: cliente?.email ?? null,
+      medioPago: "mercado_pago",
+      codigoProducto: producto.sku ?? "VENTA",
+      descripcion: `Venta — ${producto.nombre ?? "prenda"}`,
+      total: item.precio_venta,
+    });
+
+    await supabase
+      .from("payments")
+      .update({
+        eticket_generado: resultado.eticket_generado,
+        eticket_url: resultado.eticket_url,
+        eticket_numero: resultado.eticket_numero,
+      })
+      .eq("id", pagoInsertado.id);
+
+    const avisoVenta = await enviarAvisoVenta({
+      sku: producto.sku,
+      nombre: producto.nombre,
+      talle: producto.talle,
+      color: producto.color,
+      monto: item.precio_venta,
+      medioPago: "Mercado Pago",
+      clienteNombre: cliente?.nombre ?? "Clienta",
+      stockRestante,
+    });
+    if (!avisoVenta.ok) {
+      console.error("No se pudo mandar el aviso interno de venta (carrito)", avisoVenta.reason, {
+        paymentId: payment.id,
+        productId: item.product_id,
+      });
+    }
+  }
+}
+
 export async function POST(req: Request) {
   const url = new URL(req.url);
   let type: string | null = url.searchParams.get("type") ?? url.searchParams.get("topic");
@@ -636,6 +772,8 @@ export async function POST(req: Request) {
 
     if (metadata.tipo === "venta") {
       await procesarPagoVenta(supabase, payment, metadata);
+    } else if (metadata.tipo === "venta_multiple") {
+      await procesarPagoVentaMultiple(supabase, payment, metadata);
     } else if (metadata.tipo === "saldo") {
       await procesarPagoSaldo(supabase, payment, metadata);
     } else if (metadata.tipo === "alquiler_multiple") {

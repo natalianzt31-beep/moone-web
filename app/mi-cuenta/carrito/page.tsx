@@ -14,8 +14,8 @@ import { TerminosModal } from "@/components/TerminosModal";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { fetchCartItems, removeFromCart, updateClientDatos } from "@/lib/supabase/account";
 import { CART_UPDATED_EVENT, notifyCartUpdated } from "@/lib/cartEvents";
-import { crearPreferenciaCarrito, crearPreferenciaVenta } from "@/lib/mercadopago-client";
-import { crearPedidoTransferenciaVenta } from "@/lib/pago-local-client";
+import { crearPreferenciaCarrito, crearPreferenciaVentaCarrito } from "@/lib/mercadopago-client";
+import { crearPedidoTransferenciaVentaCarrito } from "@/lib/pago-local-client";
 import { fetchClosedDatesSet } from "@/lib/supabase/closedDates";
 import { nextBusinessDay, sugerirDevolucion, toISODate } from "@/lib/disponibilidad";
 import { currencyFormatter } from "@/lib/site-config";
@@ -115,8 +115,8 @@ function CarritoContent() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [removingId, setRemovingId] = useState<string | null>(null);
-  const [payingId, setPayingId] = useState<string | null>(null);
-  const [payError, setPayError] = useState<{ itemId: string; message: string } | null>(null);
+  const [payingVenta, setPayingVenta] = useState(false);
+  const [ventaError, setVentaError] = useState<string | null>(null);
 
   const [closedDates, setClosedDates] = useState<Set<string>>(new Set());
   const [fechaRetiro, setFechaRetiro] = useState("");
@@ -235,33 +235,31 @@ function CarritoContent() {
     };
   }, [client, authLoading]);
 
-  async function handlePagarVenta(item: CartItem) {
-    setPayError(null);
-    setPayingId(item.id);
+  async function handlePagarVentaCarrito() {
+    setVentaError(null);
+    setPayingVenta(true);
     try {
-      const initPoint = await crearPreferenciaVenta({ productId: item.product_id });
+      const initPoint = await crearPreferenciaVentaCarrito({
+        productIds: itemsVenta.map((i) => i.product_id),
+      });
       window.location.href = initPoint;
     } catch (err) {
-      setPayError({
-        itemId: item.id,
-        message: err instanceof Error ? err.message : "Error desconocido",
-      });
-      setPayingId(null);
+      setVentaError(err instanceof Error ? err.message : "Error desconocido");
+      setPayingVenta(false);
     }
   }
 
-  async function handlePagarTransferencia(item: CartItem) {
-    setPayError(null);
-    setPayingId(item.id);
+  async function handlePagarTransferenciaVentaCarrito() {
+    setVentaError(null);
+    setPayingVenta(true);
     try {
-      await crearPedidoTransferenciaVenta({ productId: item.product_id });
+      await crearPedidoTransferenciaVentaCarrito({
+        productIds: itemsVenta.map((i) => i.product_id),
+      });
       router.push("/mi-cuenta/compra-pendiente-transferencia");
     } catch (err) {
-      setPayError({
-        itemId: item.id,
-        message: err instanceof Error ? err.message : "Error desconocido",
-      });
-      setPayingId(null);
+      setVentaError(err instanceof Error ? err.message : "Error desconocido");
+      setPayingVenta(false);
     }
   }
 
@@ -357,32 +355,9 @@ function CarritoContent() {
                 </div>
 
                 <div className="flex gap-3">
-                  {/* Las prendas de alquiler no tienen botón propio: se
-                      reservan todas juntas en el bloque de abajo. */}
-                  {item.tipo === "alquiler" ? null : !datosCompletos ? (
-                    <span className="flex min-h-11 flex-1 cursor-not-allowed items-center justify-center rounded-[3px] bg-negro px-4 text-center text-xs font-medium uppercase tracking-wider text-blanco opacity-40 sm:flex-none">
-                      Comprar con Mercado Pago
-                    </span>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => handlePagarVenta(item)}
-                        disabled={payingId === item.id}
-                        className="flex min-h-11 flex-1 items-center justify-center rounded-[3px] bg-negro px-4 text-center text-xs font-medium uppercase tracking-wider text-blanco transition-colors hover:bg-chocolate disabled:opacity-60 sm:flex-none"
-                      >
-                        {payingId === item.id ? "Redirigiendo..." : "Comprar con Mercado Pago"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handlePagarTransferencia(item)}
-                        disabled={payingId === item.id}
-                        className="flex min-h-11 flex-1 items-center justify-center rounded-[3px] border border-negro px-4 text-center text-xs font-medium uppercase tracking-wider text-negro transition-colors hover:border-chocolate hover:text-chocolate disabled:opacity-60 sm:flex-none"
-                      >
-                        Pagar por transferencia
-                      </button>
-                    </>
-                  )}
+                  {/* Ninguna prenda tiene botón propio de pago: las de venta
+                      se pagan todas juntas y las de alquiler se reservan
+                      todas juntas, en los bloques de abajo. */}
                   <button
                     type="button"
                     onClick={() => handleRemove(item.id)}
@@ -392,12 +367,54 @@ function CarritoContent() {
                     {removingId === item.id ? "Quitando..." : "Eliminar"}
                   </button>
                 </div>
-                {item.tipo === "venta" && payError?.itemId === item.id && (
-                  <p className="text-xs text-chocolate">{payError.message}</p>
-                )}
               </div>
             );
           })}
+
+          {itemsVenta.length > 0 && (
+            <div className="mt-4 rounded-[3px] border border-arena bg-blanco p-4 sm:p-6">
+              <h2 className="text-base font-medium text-negro">
+                Comprar {itemsVenta.length > 1 ? "las prendas de venta juntas" : "la prenda"}
+              </h2>
+              <p className="mt-1 text-sm text-chocolate">
+                {itemsVenta.length > 1
+                  ? "Un solo pago por todas las prendas de venta del carrito."
+                  : "Pagá esta prenda para confirmar la compra."}
+              </p>
+
+              <div className="mt-4 flex justify-between text-sm font-medium">
+                <span className="text-negro">Total a pagar</span>
+                <span className="text-negro">{currencyFormatter.format(subtotalVenta)}</span>
+              </div>
+
+              {ventaError && <p className="mt-3 text-sm text-chocolate">{ventaError}</p>}
+
+              {!datosCompletos ? (
+                <p className="mt-4 text-xs text-taupe">
+                  Completá tus datos abajo para poder comprar.
+                </p>
+              ) : (
+                <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                  <button
+                    type="button"
+                    onClick={handlePagarVentaCarrito}
+                    disabled={payingVenta}
+                    className="flex min-h-11 flex-1 items-center justify-center rounded-[3px] bg-negro px-4 text-center text-xs font-medium uppercase tracking-wider text-blanco transition-colors hover:bg-chocolate disabled:opacity-60"
+                  >
+                    {payingVenta ? "Redirigiendo..." : "Comprar con Mercado Pago"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handlePagarTransferenciaVentaCarrito}
+                    disabled={payingVenta}
+                    className="flex min-h-11 flex-1 items-center justify-center rounded-[3px] border border-negro px-4 text-center text-xs font-medium uppercase tracking-wider text-negro transition-colors hover:border-chocolate hover:text-chocolate disabled:opacity-60"
+                  >
+                    Pagar por transferencia
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
           {seleccionLook.length > 0 && (
             <CompletaTuLook

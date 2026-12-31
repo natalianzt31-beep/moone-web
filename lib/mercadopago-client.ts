@@ -105,3 +105,34 @@ export async function crearPreferenciaVenta({
 
   return json.initPoint as string;
 }
+
+/**
+ * Pide al backend que cree UNA preferencia de pago de Mercado Pago para
+ * comprar de una sola vez todas las prendas de venta definitiva del
+ * carrito. Tampoco crea nada en la base: eso pasa recién cuando el webhook
+ * confirma el pago.
+ */
+export async function crearPreferenciaVentaCarrito({
+  productIds,
+}: {
+  productIds: string[];
+}): Promise<string> {
+  const { data: sessionData } = await getSupabaseClient().auth.getSession();
+  const accessToken = sessionData.session?.access_token;
+  if (!accessToken) {
+    throw new Error("Tu sesión expiró. Volvé a iniciar sesión e intentá de nuevo.");
+  }
+
+  const res = await fetch("/api/mercadopago/crear-preferencia-venta-carrito", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ productIds }),
+  });
+
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json.error ?? "No se pudo iniciar el pago.");
+  }
+
+  return json.initPoint as string;
+}
