@@ -11,6 +11,7 @@ import { WHATSAPP_URL } from "@/lib/site-config";
 import { checkoutEnabled, turnosEnabled } from "@/lib/features";
 import { fetchCartItems } from "@/lib/supabase/account";
 import { CART_UPDATED_EVENT } from "@/lib/cartEvents";
+import { getGuestCart, GUEST_CART_UPDATED_EVENT } from "@/lib/guestCart";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -26,7 +27,17 @@ function CartLink() {
   const [cantidad, setCantidad] = useState(0);
 
   useEffect(() => {
-    if (!checkoutEnabled || !client) return;
+    if (!checkoutEnabled) return;
+
+    if (!client) {
+      function cargarInvitada() {
+        setCantidad(getGuestCart().length);
+      }
+      cargarInvitada();
+      window.addEventListener(GUEST_CART_UPDATED_EVENT, cargarInvitada);
+      return () => window.removeEventListener(GUEST_CART_UPDATED_EVENT, cargarInvitada);
+    }
+
     const clientId = client.id;
     let cancelled = false;
     function cargar() {
@@ -44,11 +55,12 @@ function CartLink() {
     };
   }, [client]);
 
-  if (!checkoutEnabled || !client) return null;
+  if (!checkoutEnabled) return null;
+  if (!client && cantidad === 0) return null;
 
   return (
     <Link
-      href="/mi-cuenta/carrito"
+      href={client ? "/mi-cuenta/carrito" : "/carrito"}
       aria-label={`Carrito${cantidad > 0 ? ` (${cantidad} artículos)` : ""}`}
       className="relative flex h-11 w-11 items-center justify-center text-chocolate transition-colors hover:text-negro"
     >

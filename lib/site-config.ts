@@ -111,9 +111,13 @@ export const MARCA_SEFORA = "Séfora Lencería";
 /** Filtro PostgREST para `.or(...)`: todo lo que NO es de Séfora (marca null incluida). */
 export const FILTRO_SIN_SEFORA = `marca.is.null,marca.neq."${MARCA_SEFORA}"`;
 
+/** Umbral de envío gratis en compras de venta definitiva (ver /faq). */
+export const ENVIO_GRATIS_MINIMO = 5000;
+
 /**
  * Cuenta de Natalia para que las clientas paguen una venta por transferencia
- * en vez de Mercado Pago (ver CheckoutVentaModal y /api/ventas/crear-pedido-transferencia).
+ * en vez de Mercado Pago (ver /carrito, /mi-cuenta/carrito y
+ * /api/ventas/crear-pedido-transferencia).
  */
 export const DATOS_TRANSFERENCIA = {
   banco: "BROU",

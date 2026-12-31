@@ -18,6 +18,7 @@ import { crearPedidoTransferenciaVenta } from "@/lib/pago-local-client";
 import { fetchClosedDatesSet } from "@/lib/supabase/closedDates";
 import { nextBusinessDay, sugerirDevolucion, toISODate } from "@/lib/disponibilidad";
 import { currencyFormatter } from "@/lib/site-config";
+import { EnvioGratisBar } from "@/components/EnvioGratisBar";
 import type { CartItem } from "@/lib/supabase/types";
 
 const inputClass =
@@ -125,6 +126,12 @@ function CarritoContent() {
   const [pedidoError, setPedidoError] = useState<string | null>(null);
 
   const datosCompletos = Boolean(client?.celular?.trim());
+
+  const itemsVenta = useMemo(() => items.filter((i) => i.tipo === "venta"), [items]);
+  const subtotalVenta = useMemo(
+    () => itemsVenta.reduce((sum, item) => sum + (precioItem(item) ?? 0), 0),
+    [itemsVenta]
+  );
 
   const itemsAlquiler = useMemo(() => items.filter((i) => i.tipo === "alquiler"), [items]);
   const subtotalAlquiler = useMemo(
@@ -304,6 +311,8 @@ function CarritoContent() {
 
       {!authLoading && !loading && client && !error && items.length > 0 && (
         <div className="mt-8 flex flex-col gap-4">
+          {itemsVenta.length > 0 && <EnvioGratisBar subtotalVenta={subtotalVenta} />}
+
           {items.map((item) => {
             const precio =
               item.tipo === "venta"

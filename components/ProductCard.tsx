@@ -10,7 +10,7 @@ import { addToCart } from "@/lib/supabase/account";
 import { notifyCartUpdated } from "@/lib/cartEvents";
 import { crearPreferenciaReserva } from "@/lib/mercadopago-client";
 import { bookingEnabled, checkoutEnabled } from "@/lib/features";
-import { CheckoutVentaModal } from "@/components/CheckoutVentaModal";
+import { addToGuestCart } from "@/lib/guestCart";
 import { DisponibilidadCalendar } from "@/components/DisponibilidadCalendar";
 import { ProductImageCarousel } from "@/components/ProductImageCarousel";
 import {
@@ -44,7 +44,6 @@ export function ProductCard({
   const pathname = usePathname();
   const [cartState, setCartState] = useState<"idle" | "adding" | "added" | "error">("idle");
   const [mostrarReserva, setMostrarReserva] = useState(false);
-  const [mostrarCheckout, setMostrarCheckout] = useState(false);
   const [fechaRetiro, setFechaRetiro] = useState<string | null>(null);
   const [fechaDevolucion, setFechaDevolucion] = useState<string | null>(null);
   const [payingMp, setPayingMp] = useState(false);
@@ -102,7 +101,16 @@ export function ProductCard({
   const fechaElegida = tipo === "venta" || Boolean(fechaRetiro);
 
   async function handleAddToCart() {
-    if (!client) return;
+    // La venta no exige login: sin cuenta, el carrito se guarda localmente
+    // hasta que se identifique con PIN al pagar (ver /carrito).
+    if (!client) {
+      if (tipo !== "venta") return;
+      setCartState("adding");
+      addToGuestCart(product.id);
+      setCartState("added");
+      onAgregadoAlCarrito?.();
+      return;
+    }
     setCartState("adding");
     try {
       await addToCart(client.id, product.id, tipo);
@@ -252,18 +260,17 @@ export function ProductCard({
         {habilitado && (
           <>
             {tipo === "venta" ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setMostrarCheckout(true)}
-                  className="flex min-h-11 items-center justify-center rounded-[3px] bg-negro px-4 text-center text-xs font-medium uppercase tracking-wider text-blanco transition-colors hover:bg-chocolate"
-                >
-                  Comprar
-                </button>
-                {mostrarCheckout && (
-                  <CheckoutVentaModal product={product} onClose={() => setMostrarCheckout(false)} />
-                )}
-              </>
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                disabled={cartState === "adding" || cartState === "added"}
+                className="flex min-h-11 items-center justify-center rounded-[3px] bg-negro px-4 text-center text-xs font-medium uppercase tracking-wider text-blanco transition-colors hover:bg-chocolate disabled:opacity-60"
+              >
+                {cartState === "adding" && "Agregando..."}
+                {cartState === "added" && "En tu carrito ✓"}
+                {cartState === "error" && "Error, probá de nuevo"}
+                {cartState === "idle" && "Agregar al carrito"}
+              </button>
             ) : !authLoading && !user ? (
               <Link
                 href={loginHref}
