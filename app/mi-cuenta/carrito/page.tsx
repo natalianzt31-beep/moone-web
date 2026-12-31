@@ -10,6 +10,7 @@ import { MiCuentaNav } from "@/components/MiCuentaNav";
 import { CompletaTuLook } from "@/components/CompletaTuLook";
 import type { RecoProducto } from "@/lib/recomendaciones/motor";
 import { RequireAuth } from "@/components/RequireAuth";
+import { TerminosModal } from "@/components/TerminosModal";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { fetchCartItems, removeFromCart, updateClientDatos } from "@/lib/supabase/account";
 import { CART_UPDATED_EVENT, notifyCartUpdated } from "@/lib/cartEvents";
@@ -124,6 +125,7 @@ function CarritoContent() {
   const [tipoPagoAlquiler, setTipoPagoAlquiler] = useState<"senia" | "total">("senia");
   const [payingPedido, setPayingPedido] = useState(false);
   const [pedidoError, setPedidoError] = useState<string | null>(null);
+  const [terminosDismissed, setTerminosDismissed] = useState(false);
 
   const datosCompletos = Boolean(client?.celular?.trim());
 
@@ -275,6 +277,12 @@ function CarritoContent() {
       setRemovingId(null);
     }
   }
+
+  // Las condiciones son de alquiler (cuidado/devolución de la prenda): solo
+  // tienen sentido pedirlas acá si hay alguna prenda de alquiler en el
+  // carrito, nunca si todo lo que hay es venta definitiva.
+  const mostrarTerminos =
+    itemsAlquiler.length > 0 && !!client && !client.terminos_aceptados && !terminosDismissed;
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-10 sm:px-8 sm:py-16">
@@ -500,6 +508,10 @@ function CarritoContent() {
           )}
         </div>
       )}
+
+      {mostrarTerminos && (
+        <TerminosModal clientId={client!.id} onClose={() => setTerminosDismissed(true)} />
+      )}
     </section>
   );
 }
@@ -512,7 +524,7 @@ export default function CarritoPage() {
   return (
     <div className="flex flex-1 flex-col bg-marfil">
       <Nav />
-      <RequireAuth>
+      <RequireAuth requireTerminos={false}>
         <MiCuentaNav />
         <main className="flex-1">
           <CarritoContent />

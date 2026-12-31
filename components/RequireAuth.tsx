@@ -5,7 +5,18 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { TerminosModal } from "@/components/TerminosModal";
 
-export function RequireAuth({ children }: { children: React.ReactNode }) {
+export function RequireAuth({
+  children,
+  requireTerminos = true,
+}: {
+  children: React.ReactNode;
+  /**
+   * Las condiciones son de alquiler (cuidado/devolución de la prenda) y no
+   * tienen nada que ver con una compra: las páginas de venta definitiva
+   * (carrito, compra confirmada/pendiente) pasan false acá.
+   */
+  requireTerminos?: boolean;
+}) {
   const { user, client, loading } = useAuth();
   const router = useRouter();
   const [dismissed, setDismissed] = useState(false);
@@ -24,7 +35,8 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
     return null;
   }
 
-  const mostrarTerminos = !!client && !client.terminos_aceptados && !dismissed;
+  const mostrarTerminos =
+    requireTerminos && !!client && !client.terminos_aceptados && !dismissed;
 
   return (
     <>

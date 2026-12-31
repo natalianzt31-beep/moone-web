@@ -48,7 +48,7 @@ export default function CompraPendienteTransferenciaPage() {
   return (
     <div className="flex flex-1 flex-col bg-marfil">
       <Nav />
-      <RequireAuth>
+      <RequireAuth requireTerminos={false}>
         <MiCuentaNav />
         <main className="flex-1">
           <CompraPendienteContent />
