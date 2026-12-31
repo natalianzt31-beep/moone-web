@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/lib/supabase/types";
@@ -20,6 +21,26 @@ export function AgregadoAlCarritoModal({
   onSeguirNavegando: () => void;
 }) {
   const foto = product.fotos?.[0] ?? product.foto_url ?? null;
+
+  // Bloquea el scroll del listado de fondo mientras el modal está abierto y
+  // restaura exactamente la posición original al cerrarlo (clave en mobile,
+  // donde insertar un overlay fijo puede mover el scroll).
+  useEffect(() => {
+    const scrollY = window.scrollY;
+    const { style } = document.body;
+    const prevPosition = style.position;
+    const prevTop = style.top;
+    const prevWidth = style.width;
+    style.position = "fixed";
+    style.top = `-${scrollY}px`;
+    style.width = "100%";
+    return () => {
+      style.position = prevPosition;
+      style.top = prevTop;
+      style.width = prevWidth;
+      window.scrollTo(0, scrollY);
+    };
+  }, []);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-negro/60 p-4">
