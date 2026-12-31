@@ -11,6 +11,7 @@ import { notifyCartUpdated } from "@/lib/cartEvents";
 import { crearPreferenciaReserva } from "@/lib/mercadopago-client";
 import { bookingEnabled, checkoutEnabled } from "@/lib/features";
 import { addToGuestCart } from "@/lib/guestCart";
+import { AgregadoAlCarritoModal } from "@/components/AgregadoAlCarritoModal";
 import { DisponibilidadCalendar } from "@/components/DisponibilidadCalendar";
 import { ProductImageCarousel } from "@/components/ProductImageCarousel";
 import {
@@ -43,6 +44,7 @@ export function ProductCard({
   const { user, client, loading: authLoading } = useAuth();
   const pathname = usePathname();
   const [cartState, setCartState] = useState<"idle" | "adding" | "added" | "error">("idle");
+  const [mostrarAgregado, setMostrarAgregado] = useState(false);
   const [mostrarReserva, setMostrarReserva] = useState(false);
   const [fechaRetiro, setFechaRetiro] = useState<string | null>(null);
   const [fechaDevolucion, setFechaDevolucion] = useState<string | null>(null);
@@ -108,6 +110,7 @@ export function ProductCard({
       setCartState("adding");
       addToGuestCart(product.id);
       setCartState("added");
+      setMostrarAgregado(true);
       onAgregadoAlCarrito?.();
       return;
     }
@@ -115,6 +118,7 @@ export function ProductCard({
     try {
       await addToCart(client.id, product.id, tipo);
       setCartState("added");
+      setMostrarAgregado(true);
       notifyCartUpdated();
       onAgregadoAlCarrito?.();
     } catch {
@@ -358,6 +362,14 @@ export function ProductCard({
           </>
         )}
       </div>
+
+      {mostrarAgregado && (
+        <AgregadoAlCarritoModal
+          product={product}
+          cartHref={client ? "/mi-cuenta/carrito" : "/carrito"}
+          onSeguirNavegando={() => setMostrarAgregado(false)}
+        />
+      )}
     </div>
   );
 }
