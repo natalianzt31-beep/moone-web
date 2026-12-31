@@ -59,3 +59,28 @@ export async function crearPedidoLocalVenta({ productId }: { productId: string }
     throw new Error(json.error ?? "No se pudo registrar el pedido.");
   }
 }
+
+/**
+ * Pide comprar una prenda en venta definitiva pagando por transferencia
+ * bancaria. La prenda queda reservada y el pedido pendiente de que Natalia
+ * confirme la transferencia desde /admin/ventas-pendientes.
+ */
+export async function crearPedidoTransferenciaVenta({
+  productId,
+}: {
+  productId: string;
+}): Promise<{ paymentId: string }> {
+  const accessToken = await getAccessTokenOrThrow();
+
+  const res = await fetch("/api/ventas/crear-pedido-transferencia", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${accessToken}` },
+    body: JSON.stringify({ productId }),
+  });
+
+  const json = await res.json();
+  if (!res.ok) {
+    throw new Error(json.error ?? "No se pudo registrar el pedido.");
+  }
+  return { paymentId: json.paymentId as string };
+}

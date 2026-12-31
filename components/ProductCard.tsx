@@ -8,8 +8,9 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 import { currencyFormatter } from "@/lib/site-config";
 import { addToCart } from "@/lib/supabase/account";
 import { notifyCartUpdated } from "@/lib/cartEvents";
-import { crearPreferenciaReserva, crearPreferenciaVenta } from "@/lib/mercadopago-client";
+import { crearPreferenciaReserva } from "@/lib/mercadopago-client";
 import { bookingEnabled, checkoutEnabled } from "@/lib/features";
+import { CheckoutVentaModal } from "@/components/CheckoutVentaModal";
 import { DisponibilidadCalendar } from "@/components/DisponibilidadCalendar";
 import { ProductImageCarousel } from "@/components/ProductImageCarousel";
 import {
@@ -43,6 +44,7 @@ export function ProductCard({
   const pathname = usePathname();
   const [cartState, setCartState] = useState<"idle" | "adding" | "added" | "error">("idle");
   const [mostrarReserva, setMostrarReserva] = useState(false);
+  const [mostrarCheckout, setMostrarCheckout] = useState(false);
   const [fechaRetiro, setFechaRetiro] = useState<string | null>(null);
   const [fechaDevolucion, setFechaDevolucion] = useState<string | null>(null);
   const [payingMp, setPayingMp] = useState(false);
@@ -113,19 +115,16 @@ export function ProductCard({
   }
 
   async function handleReservarYPagar() {
-    if (tipo === "alquiler" && (!fechaRetiro || !fechaDevolucion)) return;
+    if (!fechaRetiro || !fechaDevolucion) return;
     setMpError(null);
     setPayingMp(true);
     try {
-      const initPoint =
-        tipo === "venta"
-          ? await crearPreferenciaVenta({ productId: product.id })
-          : await crearPreferenciaReserva({
-              productId: product.id,
-              fechaRetiro: fechaRetiro!,
-              fechaDevolucion: fechaDevolucion!,
-              tipoPago,
-            });
+      const initPoint = await crearPreferenciaReserva({
+        productId: product.id,
+        fechaRetiro,
+        fechaDevolucion,
+        tipoPago,
+      });
       window.location.href = initPoint;
     } catch (err) {
       setMpError(err instanceof Error ? err.message : "Error desconocido");
@@ -252,13 +251,26 @@ export function ProductCard({
 
         {habilitado && (
           <>
-            {!authLoading && !user ? (
+            {tipo === "venta" ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setMostrarCheckout(true)}
+                  className="flex min-h-11 items-center justify-center rounded-[3px] bg-negro px-4 text-center text-xs font-medium uppercase tracking-wider text-blanco transition-colors hover:bg-chocolate"
+                >
+                  Comprar
+                </button>
+                {mostrarCheckout && (
+                  <CheckoutVentaModal product={product} onClose={() => setMostrarCheckout(false)} />
+                )}
+              </>
+            ) : !authLoading && !user ? (
               <Link
                 href={loginHref}
                 onClick={guardarPendienteYSeguir}
                 className="flex min-h-11 items-center justify-center rounded-[3px] bg-negro px-4 text-center text-xs font-medium uppercase tracking-wider text-blanco transition-colors hover:bg-chocolate"
               >
-                {tipo === "venta" ? "Iniciá sesión para comprar" : "Iniciá sesión para reservar"}
+                Iniciá sesión para reservar
               </Link>
             ) : !authLoading && tipo === "alquiler" && !mostrarReserva ? (
               <button
@@ -327,7 +339,7 @@ export function ProductCard({
               </>
             )}
 
-            {!authLoading && !user && (
+            {tipo === "alquiler" && !authLoading && !user && (
               <Link
                 href={loginHref}
                 onClick={guardarPendienteYSeguir}

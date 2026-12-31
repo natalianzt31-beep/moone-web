@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { redirect, useRouter } from "next/navigation";
 import { Nav } from "@/components/Nav";
 import { checkoutEnabled } from "@/lib/features";
 import { MiCuentaNav } from "@/components/MiCuentaNav";
@@ -14,6 +14,7 @@ import { useAuth } from "@/lib/auth/AuthProvider";
 import { fetchCartItems, removeFromCart, updateClientDatos } from "@/lib/supabase/account";
 import { CART_UPDATED_EVENT, notifyCartUpdated } from "@/lib/cartEvents";
 import { crearPreferenciaCarrito, crearPreferenciaVenta } from "@/lib/mercadopago-client";
+import { crearPedidoTransferenciaVenta } from "@/lib/pago-local-client";
 import { fetchClosedDatesSet } from "@/lib/supabase/closedDates";
 import { nextBusinessDay, sugerirDevolucion, toISODate } from "@/lib/disponibilidad";
 import { currencyFormatter } from "@/lib/site-config";
@@ -107,6 +108,7 @@ function precioItem(item: CartItem) {
 
 function CarritoContent() {
   const { client, loading: authLoading } = useAuth();
+  const router = useRouter();
   const [items, setItems] = useState<CartItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -239,6 +241,21 @@ function CarritoContent() {
     }
   }
 
+  async function handlePagarTransferencia(item: CartItem) {
+    setPayError(null);
+    setPayingId(item.id);
+    try {
+      await crearPedidoTransferenciaVenta({ productId: item.product_id });
+      router.push("/mi-cuenta/compra-pendiente-transferencia");
+    } catch (err) {
+      setPayError({
+        itemId: item.id,
+        message: err instanceof Error ? err.message : "Error desconocido",
+      });
+      setPayingId(null);
+    }
+  }
+
   async function handleRemove(itemId: string) {
     setRemovingId(itemId);
     try {
@@ -330,14 +347,24 @@ function CarritoContent() {
                       Comprar con Mercado Pago
                     </span>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={() => handlePagarVenta(item)}
-                      disabled={payingId === item.id}
-                      className="flex min-h-11 flex-1 items-center justify-center rounded-[3px] bg-negro px-4 text-center text-xs font-medium uppercase tracking-wider text-blanco transition-colors hover:bg-chocolate disabled:opacity-60 sm:flex-none"
-                    >
-                      {payingId === item.id ? "Redirigiendo..." : "Comprar con Mercado Pago"}
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => handlePagarVenta(item)}
+                        disabled={payingId === item.id}
+                        className="flex min-h-11 flex-1 items-center justify-center rounded-[3px] bg-negro px-4 text-center text-xs font-medium uppercase tracking-wider text-blanco transition-colors hover:bg-chocolate disabled:opacity-60 sm:flex-none"
+                      >
+                        {payingId === item.id ? "Redirigiendo..." : "Comprar con Mercado Pago"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handlePagarTransferencia(item)}
+                        disabled={payingId === item.id}
+                        className="flex min-h-11 flex-1 items-center justify-center rounded-[3px] border border-negro px-4 text-center text-xs font-medium uppercase tracking-wider text-negro transition-colors hover:border-chocolate hover:text-chocolate disabled:opacity-60 sm:flex-none"
+                      >
+                        Pagar por transferencia
+                      </button>
+                    </>
                   )}
                   <button
                     type="button"

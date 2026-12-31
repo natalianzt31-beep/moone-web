@@ -78,3 +78,55 @@ export async function enviarAvisoVenta(params: {
     html,
   });
 }
+
+/**
+ * Aviso interno a contacto@moone.com.uy cuando una clienta elige pagar una
+ * venta por transferencia bancaria en vez de Mercado Pago. La prenda ya
+ * quedó reservada; falta confirmar el pago desde /admin/ventas-pendientes
+ * cuando se vea la transferencia acreditada.
+ */
+export async function enviarAvisoTransferenciaPendiente(params: {
+  sku: string;
+  nombre: string;
+  talle: string | null;
+  color: string | null;
+  monto: number;
+  clienteNombre: string;
+  clienteEmail: string | null;
+}): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const detalle = [params.talle, params.color].filter(Boolean).join(" · ");
+
+  const { data: producto } = await getSupabaseServiceClient()
+    .from("products")
+    .select("nombre, fotos, foto_url")
+    .eq("sku", params.sku)
+    .maybeSingle();
+
+  const filas = [
+    filaHtml("Prenda", params.nombre),
+    filaHtml("SKU", params.sku),
+    filaHtml("Talle / color", detalle),
+    filaHtml("Precio", currencyFormatter.format(params.monto)),
+    filaHtml("Clienta", params.clienteNombre),
+    filaHtml("Mail", params.clienteEmail ?? ""),
+  ].join("");
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 480px;">
+      <h1 style="font-family: Georgia, serif; color:#171513; font-size: 20px; font-weight: 500; margin: 0 0 4px;">
+        Pedido pendiente de transferencia
+      </h1>
+      <p style="color:#A49587; font-size: 13px; margin: 0 0 20px;">
+        La prenda quedó reservada. Confirmá el pago desde /admin/ventas-pendientes cuando veas la transferencia acreditada.
+      </p>
+      ${fotoProductoHtml(producto)}
+      <table width="100%" cellpadding="0" cellspacing="0">${filas}</table>
+    </div>
+  `.trim();
+
+  return enviarEmail({
+    to: BUSINESS.email,
+    subject: `Pendiente de transferencia — ${params.nombre}`,
+    html,
+  });
+}

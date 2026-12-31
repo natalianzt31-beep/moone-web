@@ -23,6 +23,7 @@ export const ADMIN_MODULES: AdminModule[] = [
   { href: "/admin/clienta", label: "Buscar clienta", roles: ROLES_ADMIN_CAJA },
   { href: "/admin/facturacion", label: "Facturación", roles: ROLES_ADMIN_CAJA },
   { href: "/admin/reservas", label: "Reservas", roles: ROLES_ADMIN_CAJA },
+  { href: "/admin/ventas-pendientes", label: "Ventas pendientes", roles: ROLES_ADMIN_CAJA },
   { href: "/admin/devoluciones", label: "Devoluciones", roles: ROLES_ADMIN_CAJA },
   { href: "/admin/actividad", label: "Actividad", roles: ROLES_ADMIN_CAJA },
   { href: "/admin/pedidos-medida", label: "A medida", roles: ROLES_TODOS_LOS_ROLES },

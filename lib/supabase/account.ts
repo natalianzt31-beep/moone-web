@@ -47,11 +47,17 @@ export async function ensureClientRow(user: User): Promise<Client> {
 
 export async function updateClientDatos(
   clientId: string,
-  datos: { nombre: string; celular: string }
+  datos: { nombre: string; celular: string; documento?: string }
 ): Promise<Client> {
+  const update: { nombre: string; celular: string; documento?: string } = {
+    nombre: datos.nombre,
+    celular: datos.celular,
+  };
+  if (datos.documento !== undefined) update.documento = datos.documento;
+
   const { data, error } = await getSupabaseClient()
     .from("clients")
-    .update({ nombre: datos.nombre, celular: datos.celular })
+    .update(update)
     .eq("id", clientId)
     .select()
     .single();

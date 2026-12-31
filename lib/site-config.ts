@@ -110,3 +110,15 @@ export const AGENDA_MODISTA = {
 export const MARCA_SEFORA = "Séfora Lencería";
 /** Filtro PostgREST para `.or(...)`: todo lo que NO es de Séfora (marca null incluida). */
 export const FILTRO_SIN_SEFORA = `marca.is.null,marca.neq."${MARCA_SEFORA}"`;
+
+/**
+ * Cuenta de Natalia para que las clientas paguen una venta por transferencia
+ * en vez de Mercado Pago (ver CheckoutVentaModal y /api/ventas/crear-pedido-transferencia).
+ */
+export const DATOS_TRANSFERENCIA = {
+  banco: "BROU",
+  cuenta: "110779114-00001",
+  cuentaOtrosBancos: "11077911400001",
+  tipoCuenta: "Caja de ahorro en pesos",
+  titular: "Natalia Nuñez",
+} as const;
